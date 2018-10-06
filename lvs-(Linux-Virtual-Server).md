@@ -171,7 +171,7 @@ server gateway|load balancer|own router|Own router
 	<pre>
 	Overhead=activeconns*256+inactiveconns   
 	</pre>
-  - 2、W/LC：Weighted LC，默认调度方法    
+  - 2、WLC：Weighted LC，默认调度方法    
 	<pre>
 	Overhead=(activeconns*256+inactiveconns)/weight
 	</pre>
