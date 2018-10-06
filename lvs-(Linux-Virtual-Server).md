@@ -318,8 +318,8 @@ ipvsadm -L|l [options]
     --stats：统计信息
     --rate ：输出速率信息
 
-**`ipvs规则：/proc/net/ip_vs`**
-**`ipvs连接：/proc/net/ip_vs_conn`**
+**`ipvs规则文件：/proc/net/ip_vs`**           
+**`ipvs连接记录文件：/proc/net/ip_vs_conn`**
 >
 
 - **保存及重载规则**
