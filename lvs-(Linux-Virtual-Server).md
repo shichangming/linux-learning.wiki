@@ -90,7 +90,7 @@
 - lvs-fullnat：修改请求报文的源和目标IP
 
 ### lvs-nat模式
->本质是多目标IP的DNAT，通过将请求报文中的目标地址和目标端口修改为某挑出的RS的RIP和PORT实现转发   
+> **本质是多目标IP的DNAT，通过将请求报文中的目标地址和目标端口修改为某挑出的RS的RIP和PORT实现转发**
 
 - （1）RIP和DIP应在同一个IP网络，且应使用私网地址；RS的网关要指向DIP
 - （2）请求报文和响应报文都必须经由Director转发，Director易于成为系统瓶颈
