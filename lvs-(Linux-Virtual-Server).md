@@ -294,33 +294,32 @@ CONFIG_IP_VS_PROTO_SCTP=y
 >
 
 - **清空定义的所有内容：**
-	<pre>
-	ipvsadm –C
-	</pre>
+<pre>
+ipvsadm –C
+</pre>
 >
 
 - **清空计数器：**
-	<pre>
-	ipvsadm -Z [-t|u|f service-address]
-	</pre>
+<pre>
+ipvsadm -Z [-t|u|f service-address]
+</pre>
 >
 
 - **查看：**
-	<pre>
-	ipvsadm -L|l [options]
-	</pre>
+<pre>
+ipvsadm -L|l [options]
+</pre>
 
-	**`options`**
+**`options`**
 
-	- --numeric, -n：以数字形式输出地址和端口号
-	- --exact：扩展信息，精确值
-	- --connection，-c：当前IPVS连接输出
-	- --stats：统计信息
-	- --rate ：输出速率信息
+    --numeric, -n：以数字形式输出地址和端口号
+    --exact：扩展信息，精确值
+    --connection，-c：当前IPVS连接输出
+    --stats：统计信息
+    --rate ：输出速率信息
 
-
-	- **ipvs规则：`/proc/net/ip_vs`**
-	- **ipvs连接：`/proc/net/ip_vs_conn`**
+**`ipvs规则：/proc/net/ip_vs`**
+**`ipvs连接：/proc/net/ip_vs_conn`**
 >
 
 - **保存及重载规则**
@@ -330,7 +329,7 @@ CONFIG_IP_VS_PROTO_SCTP=y
 	ipvsadm -S > /PATH/TO/IPVSADM_FILE
 	systemctl stop ipvsadm.service
 	</pre>
-  -重载：
+  - 重载：
 	<pre>
 	ipvsadm-restore < /PATH/FROM/IPVSADM_FILE
 	ipvsadm -R < /PATH/FROM/IPVSADM_FILE
