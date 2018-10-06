@@ -54,7 +54,7 @@
   - cman+rgmanager(RHCS)
   - coresync_pacemaker
 
-### LVS：Linux Virtual Server，负载调度器，集成内核 章文嵩 阿里
+# LVS：Linux Virtual Server，负载调度器，集成内核 章文嵩 阿里
   - 官网：http://www.linuxvirtualserver.org/
   - VS: Virtual Server，负责调度
   - RS: Real Server，负责真正提供服务
@@ -184,7 +184,7 @@ server gateway|load balancer|own router|Own router
   - 6、LBLCR：LBLC with Replication，带复制功能的LBLC
 解决LBLC负载不均衡问题，从负载重的复制到负载轻的RS
 
-### ipvs
+# ipvs(LVS实现)
 #### ipvsadm/ipvs：
 - 查看ipvs的十种算法：
 	<pre>
@@ -322,8 +322,184 @@ server gateway|load balancer|own router|Own router
 >
 
 - **保存及重载规则**
+  - 保存：建议保存至`/etc/sysconfig/ipvsadm`
+	<pre>
+	ipvsadm-save > /PATH/TO/IPVSADM_FILE
+	ipvsadm -S > /PATH/TO/IPVSADM_FILE
+	systemctl stop ipvsadm.service
+	</pre>
+  -重载：
+	<pre>
+	ipvsadm-restore < /PATH/FROM/IPVSADM_FILE
+	ipvsadm -R < /PATH/FROM/IPVSADM_FILE
+	systemctl restart ipvsadm.service
+	</pre>
+>
 
+### 负载均衡集群设计时要注意的问题
+- (1) 是否需要会话保持
+- (2) 是否需要共享存储
+  - 共享存储：NAS， SAN， DS（分布式存储）
+  - 数据同步：
+### lvs-nat：
+- 设计要点：
+  - (1) RIP与DIP在同一IP网络, RIP的网关要指向DIP
+  - (2) 支持端口映射
+  - (3) Director要打开核心转发功能
 
-# LVS介绍
-# LVS实现
+### 作业
+- NAT模型实现http负载均衡集群
+- NAT模型实现https负载均衡集群
+  - 注意：RS: 都要提供同一个私钥和同一个证书
+
+### LVS-DR
+#### DR模型中各主机上均需要配置VIP，解决地址冲突的方式有三种：
+- (1) 在前端网关做静态绑定
+- (2) 在各RS使用arptables
+- (3) 在各RS修改内核参数，来限制arp响应和通告的级别
+#### 限制响应级别：arp_ignore
+- 0：默认值，表示可使用本地任意接口上配置的任意地址进行响应
+- 1: 仅在请求的目标IP配置在本地主机的接收到请求报文的接口上时，才给予响应
+#### 限制通告级别：arp_announce
+- 0：默认值，把本机所有接口的所有信息向每个接口的网络进行通告
+- 1：尽量避免将接口信息向非直接连接网络进行通告
+- 2：必须避免将接口信息向非本网络进行通告
+
+### RS的预配置脚本
+<pre>
+#!/bin/bash
+vip=192.168.0.100
+mask='255.255.255.255‘
+dev=lo:1
+case $1 in
+    start)
+        echo 1 > /proc/sys/net/ipv4/conf/all/arp_ignore
+        echo 1 > /proc/sys/net/ipv4/conf/lo/arp_ignore
+        echo 2 > /proc/sys/net/ipv4/conf/all/arp_announce
+        echo 2 > /proc/sys/net/ipv4/conf/lo/arp_announce
+        ifconfig $dev $vip netmask $mask broadcast $vip up
+        #route add -host $vip dev $dev
+    ;;
+    stop)
+        ifconfig $dev down
+        echo 0 > /proc/sys/net/ipv4/conf/all/arp_ignore
+        echo 0 > /proc/sys/net/ipv4/conf/lo/arp_ignore
+        echo 0 > /proc/sys/net/ipv4/conf/all/arp_announce
+        echo 0 > /proc/sys/net/ipv4/conf/lo/arp_announce
+    ;;
+    *)
+        echo "Usage: $(basename $0) start|stop"
+        exit 1
+    ;;
+esac
+</pre>
+
+### VS的配置脚本
+<pre>
+#!/bin/bash
+vip='192.168.0.100'
+iface='eth0:1'
+mask='255.255.255.255'
+port='80'
+rs1='192.168.0.101'
+rs2='192.168.0.102'
+scheduler='wrr'
+type='-g'
+case $1 in
+    start)
+        ifconfig $iface $vip netmask $mask broadcast $vip up
+        iptables -F
+        ipvsadm -A -t ${vip}:${port} -s $scheduler
+        ipvsadm -a -t ${vip}:${port} -r ${rs1} $type -w 1
+        ipvsadm -a -t ${vip}:${port} -r ${rs2} $type -w 1
+    ;;
+    stop)
+        ipvsadm -C
+        ifconfig $iface down
+    ;;
+    *)
+        echo "Usage $(basename $0) start|stop"
+        exit 1
+    ;;
+esac
+</pre>
+
+### 作业
+- 实现NAT模式
+- 网络拓扑要求：VIP与DIP/RIP不在同一网络
+- DR模型实现http负载均衡集群
+- DR模型实现https负载均衡集群
+- 注意：RS: 都要提供同一个私钥和同一个证书
+- DR模型实现mysql负载均衡集群
+
+### FireWall Mark
+- FWM：FireWall Mark
+- MARK target 可用于给特定的报文打标记
+  - --set-mark value
+  - 其中：value 为十六进制数字
+- 借助于防火墙标记来分类报文，而后基于标记定义集群服务；可将多个不同的应用使用同一个集群服务进行调度
+- 实现方法：
+  - 在Director主机打标记：
+	<pre>
+	iptables -t mangle -A PREROUTING -d $vip -p $proto –m multiport --dports $port1,$port2,… -j MARK --set-mark NUMBER
+	</pre>
+  - 在Director主机基于标记定义集群服务：
+	<pre>
+	ipvsadm -A -f NUMBER [options]
+	</pre>
+>
+
+### 持久连接
+- session 绑定：对共享同一组RS的多个集群服务，需要统一进行绑定，lvs sh算法无法实现
+- 持久连接（ lvs persistence ）模板：实现无论使用任何调度算法，在一段时间内（默认360s ），能够实现将来自同一个地址的请求始终发往同一个RS
+	<pre>
+	ipvsadm -A|E -t|u|f service-address [-s scheduler] [-p [timeout]]
+	</pre>
+
+- 持久连接实现方式：
+  - 每端口持久（PPC）：每个端口对应定义为一个集群服务，每集群服务单独调度
+  - 每防火墙标记持久（PFWMC）：基于防火墙标记定义集群服务；可实现将多个端口上的应用统一调度，即所谓的port Affinity
+  - 每客户端持久（PCC）：基于0端口（表示所有服务）定义集群服务，即将客户端对所有应用的请求都调度至后端主机，必须定义为持久模式
+
+### LVS高可用性
+- 1 Director不可用，整个系统将不可用；SPoF Single Point of Failure
+  - 解决方案：高可用
+		- keepalived heartbeat/corosync
+- 2 某RS不可用时，Director依然会调度请求至此RS
+	- 解决方案： 由Director对各RS健康状态进行检查，失败时禁用，成功时启用
+		- keepalived heartbeat/corosync ldirectord
+  - 检测方式：
+		- (a) 网络层检测，icmp
+		- (b) 传输层检测，端口探测
+		- (c) 应用层检测，请求某关键资源
+  - RS全不用时：backup server, sorry server
+
 # ldirectord
+- ldirectord：监控和控制LVS守护进程，可管理LVS规则
+- 包名：ldirectord-3.9.6-0rc1.1.1.x86_64.rpm
+- 文件：   
+`/etc/ha.d/ldirectord.cf 主配置文件`    
+`/usr/share/doc/ldirectord-3.9.6/ldirectord.cf 配置模版`    
+`/usr/lib/systemd/system/ldirectord.service 服务`    
+`/usr/sbin/ldirectord 主程序`    
+`/var/log/ldirectord.log 日志`    
+`/var/run/ldirectord.ldirectord.pid pid文件`   
+
+### Ldirectord配置文件示例
+<pre>
+checktimeout=3
+checkinterval=1
+autoreload=yes
+logfile="/var/log/ldirectord.log" #日志文件
+quiescent=no                      #down时yes权重为0，no为删除
+virtual=5                         #指定VS的FWM或IP：port
+        real=172.16.0.7:80 gate 2
+        real=172.16.0.8:80 gate 1
+        fallback=127.0.0.1:80 gate #sorry server
+        service=http
+        scheduler=wrr
+checktype=negotiate
+checkport=80
+request="index.html"
+receive=“Test Ldirectord"
+</pre>
