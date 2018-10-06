@@ -114,9 +114,60 @@
 	/proc/sys/net/ipv4/conf/all/arp_announce
 	</pre>
 > **关于 arp_ignore 和 arp_announce 的帮助，可以通过安装内核的帮助文档来查看（需要额外安装）**
-    <pre>
-    yum install kernel-doc -y
-    </pre>
+<pre>
+yum install kernel-doc -y
+less /usr/share/doc/kernel-doc-3.10.0/Documentation/networking/ip-sysctl.txt
+
+#########################
+arp_announce - INTEGER
+        Define different restriction levels for announcing the local
+        source IP address from IP packets in ARP requests sent on
+        interface:
+        0 - (default) Use any local address, configured on any interface
+        1 - Try to avoid local addresses that are not in the target's
+        subnet for this interface. This mode is useful when target
+        hosts reachable via this interface require the source IP
+        address in ARP requests to be part of their logical network
+        configured on the receiving interface. When we generate the
+        request we will check all our subnets that include the
+        target IP and will preserve the source address if it is from
+        such subnet. If there is no such subnet we select source
+        address according to the rules for level 2.
+        2 - Always use the best local address for this target.
+        In this mode we ignore the source address in the IP packet
+        and try to select local address that we prefer for talks with
+        the target host. Such local address is selected by looking
+        for primary IP addresses on all our subnets on the outgoing
+        interface that include the target IP address. If no suitable
+        local address is found we select the first local address
+        we have on the outgoing interface or on all other interfaces,
+        with the hope we will receive reply for our request and
+        even sometimes no matter the source IP address we announce.
+
+        The max value from conf/{all,interface}/arp_announce is used.
+
+        Increasing the restriction level gives more chance for
+        receiving answer from the resolved target while decreasing
+        the level announces more valid sender's information.
+
+arp_ignore - INTEGER
+        Define different modes for sending replies in response to
+        received ARP requests that resolve local target IP addresses:
+        0 - (default): reply for any local target IP address, configured
+        on any interface
+        1 - reply only if the target IP address is local address
+        configured on the incoming interface
+        2 - reply only if the target IP address is local address
+        configured on the incoming interface and both with the
+        sender's IP address are part from same subnet on this interface
+        3 - do not reply for local addresses configured with scope host,
+        only resolutions for global and link addresses are replied
+        4-7 - reserved
+        8 - do not reply for all local addresses
+
+        The max value from conf/{all,interface}/arp_ignore is used
+        when ARP request is received on the {interface}
+</pre>
 
 - （3）RS的RIP可以使用私网地址，也可以是公网地址；RIP与DIP在同一IP网络；RIP的网关不能指向DIP，以确保响应报文不会经由Director
 - （4）RS和Director要在同一个物理网络
