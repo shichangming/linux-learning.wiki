@@ -188,36 +188,37 @@ server gateway|load balancer|own router|Own router
 # ipvs(LVS实现)
 #### ipvsadm/ipvs：
 - 查看ipvs的十种算法：
-	<pre>
-	grep -i -C 10 "ipvs" /boot/config-VERSION-RELEASE.x86_64
-	
-	###
-	# IPVS scheduler
-	#
-	CONFIG_IP_VS_RR=m
-	CONFIG_IP_VS_WRR=m
-	CONFIG_IP_VS_LC=m
-	CONFIG_IP_VS_WLC=m
-	CONFIG_IP_VS_LBLC=m
-	CONFIG_IP_VS_LBLCR=m
-	CONFIG_IP_VS_DH=m
-	CONFIG_IP_VS_SH=m
-	CONFIG_IP_VS_SED=m
-	CONFIG_IP_VS_NQ=m
-	</pre>
+<pre>
+grep -i -C 10 "ipvs" /boot/config-VERSION-RELEASE.x86_64
+
+###
+# IPVS scheduler
+#
+CONFIG_IP_VS_RR=m
+CONFIG_IP_VS_WRR=m
+CONFIG_IP_VS_LC=m
+CONFIG_IP_VS_WLC=m
+CONFIG_IP_VS_LBLC=m
+CONFIG_IP_VS_LBLCR=m
+CONFIG_IP_VS_DH=m
+CONFIG_IP_VS_SH=m
+CONFIG_IP_VS_SED=m
+CONFIG_IP_VS_NQ=m
+</pre>
+
 - 支持的协议：TCP， UDP， AH， ESP， AH_ESP, SCTP
-	<pre>
-	grep -i -C 10 "ipvs" /boot/config-VERSION-RELEASE.x86_64
+<pre>
+grep -i -C 10 "ipvs" /boot/config-VERSION-RELEASE.x86_64
 	
-	# IPVS transport protocol load balancing support
-	#
-	CONFIG_IP_VS_PROTO_TCP=y
-	CONFIG_IP_VS_PROTO_UDP=y
-	CONFIG_IP_VS_PROTO_AH_ESP=y
-	CONFIG_IP_VS_PROTO_ESP=y
-	CONFIG_IP_VS_PROTO_AH=y
-	CONFIG_IP_VS_PROTO_SCTP=y
-	</pre>
+# IPVS transport protocol load balancing support
+#
+CONFIG_IP_VS_PROTO_TCP=y
+CONFIG_IP_VS_PROTO_UDP=y
+CONFIG_IP_VS_PROTO_AH_ESP=y
+CONFIG_IP_VS_PROTO_ESP=y
+CONFIG_IP_VS_PROTO_AH=y
+CONFIG_IP_VS_PROTO_SCTP=y
+</pre>
 - ipvs集群：
   - 管理集群服务
   - 管理服务上的RS
