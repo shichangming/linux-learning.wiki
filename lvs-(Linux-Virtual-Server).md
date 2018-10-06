@@ -65,7 +65,8 @@
   - netfilter：内核空间上的框架
   - 流入：PREROUTING --> INPUT
   - 流出：OUTPUT --> POSTROUTING
-  - 转发：PREROUTING --> FORWARD --> POSTROUTING DNAT：目标地址转换； PREROUTING
+  - 转发：PREROUTING --> FORWARD --> POSTROUTING 
+  - DNAT：目标地址转换； PREROUTING
 
 ### lvs集群类型中的术语：
 
