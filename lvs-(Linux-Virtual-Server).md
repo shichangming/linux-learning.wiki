@@ -190,6 +190,7 @@ server gateway|load balancer|own router|Own router
 - 查看ipvs的十种算法：
 <pre>
 grep -i -C 10 "ipvs" /boot/config-VERSION-RELEASE.x86_64
+grep -i -C 10 "ipvs" /boot/config-3.10.0-327.el7.x86_64
 
 ###
 # IPVS scheduler
@@ -209,6 +210,7 @@ CONFIG_IP_VS_NQ=m
 - 支持的协议：TCP， UDP， AH， ESP， AH_ESP, SCTP
 <pre>
 grep -i -C 10 "ipvs" /boot/config-VERSION-RELEASE.x86_64
+grep -i -C 10 "ipvs" /boot/config-3.10.0-327.el7.x86_64
 	
 # IPVS transport protocol load balancing support
 #
