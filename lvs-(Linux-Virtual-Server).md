@@ -369,7 +369,7 @@ server gateway|load balancer|own router|Own router
 <pre>
 #!/bin/bash
 vip=192.168.0.100
-mask='255.255.255.255‘
+mask='255.255.255.255'
 dev=lo:1
 case $1 in
     start)
