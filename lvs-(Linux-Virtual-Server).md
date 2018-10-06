@@ -113,6 +113,10 @@
 	/proc/sys/net/ipv4/conf/all/arp_ignore
 	/proc/sys/net/ipv4/conf/all/arp_announce
 	</pre>
+> **关于 arp_ignore 和 arp_announce 的帮助，可以通过安装内核的帮助文档来查看（需要额外安装）**
+    <pre>
+    yum install kernel-doc -y
+    </pre>
 
 - （3）RS的RIP可以使用私网地址，也可以是公网地址；RIP与DIP在同一IP网络；RIP的网关不能指向DIP，以确保响应报文不会经由Director
 - （4）RS和Director要在同一个物理网络
