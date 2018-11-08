@@ -75,7 +75,7 @@ ibase=2;obase=8
 377
 </pre>
 
-##### 十进制与八进制之间的转换
+##### 十进制转八进制
 - 命令行
 <pre>
 [root@linux-node1 ~]# echo 'obase=8;255' | bc
@@ -93,12 +93,23 @@ obase=8
 377
 </pre>
 
-
-
-
-
-
-
+##### 十进制转十六进制
+- 命令行
+<pre>
+[root@linux-node1 ~]# echo 'obase=16;255' | bc
+FF
+</pre>
+- 标准输入
+<pre>
+[root@linux-node1 ~]# bc
+bc 1.06.95
+Copyright 1991-1994, 1997, 1998, 2000, 2004, 2006 Free Software Foundation, Inc.
+This is free software with ABSOLUTELY NO WARRANTY.
+For details type `warranty'. 
+obase=16
+255
+FF
+</pre>
 
 
 
