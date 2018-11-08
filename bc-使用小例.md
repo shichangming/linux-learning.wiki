@@ -20,7 +20,7 @@ For details type `warranty'.
 #### 进制转换
 > bc默认输入、输出都是十进制，改变进制需要通过 ibase=<进制>；obase=<进制> 指定
 
-##### 十进制转二进制
+##### 二进制转十进制
 - 命令行
 <pre>[root@linux-node1 ~]# echo 'ibase=2;11111111' | bc
 255
@@ -38,7 +38,7 @@ ibase=2
 255
 </pre>
 
-##### 二进制转十进制
+##### 十进制转二进制
 - 命令行
 <pre>
 [root@linux-node1 ~]# echo 'obase=2;255' | bc
@@ -57,7 +57,7 @@ obase=2
 11111111
 </pre>
 
-##### 二进制与八进制之间的转换
+##### 二进制转八进制
 - 命令行
 <pre>
 [root@linux-node1 ~]# echo 'ibase=2;obase=8;11111111' | bc
