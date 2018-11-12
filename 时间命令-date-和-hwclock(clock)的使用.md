@@ -36,66 +36,7 @@ clock -w
 hwclock -w
 </pre>
 
-时区：`/etc/localtime`
-实际上最终的文件是 `/usr/share/zoneinfo/Asia/Shanghai`
 
-- centos6 上是文件
-<pre>
-[root@centos6 ~]# ll /etc/localtime 
--rw-r--r--. 6 root root 388 Mar 25  2016 /etc/localtime
-</pre>
-centos6 上手工修改时区
-<pre>
-[root@centos6 ~]# date
-Mon Nov 12 13:34:09 CST 2018
-[root@centos6 ~]# clock
-Mon 12 Nov 2018 01:34:12 PM CST  -0.829320 seconds
-[root@centos6 ~]# \cp /usr/share/zoneinfo/Asia/Istanbul /etc/localtime 
-[root@centos6 ~]# date
-Mon Nov 12 07:34:18 EET 2018
-[root@centos6 ~]# clock
-Mon 12 Nov 2018 07:34:19 AM EET  -0.235367 seconds
-[root@centos6 ~]# \cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime 
-[root@centos6 ~]# date
-Mon Nov 12 13:34:24 CST 2018
-[root@centos6 ~]# clock
-Mon 12 Nov 2018 01:34:26 PM CST  -0.109811 seconds
-[root@centos6 ~]#
-</pre>
-
-- centos7 上是一个软连接
-<pre>
-[root@centos7 ~]# ll /etc/localtime 
-lrwxrwxrwx. 1 root root 35 Nov 11 17:44 /etc/localtime -> ../usr/share/zoneinfo/Asia/Shanghai
-</pre>
-centos7 上手工修改时区
-<pre>
-[root@centos7 ~]# date
-Mon Nov 12 13:36:11 CST 2018
-[root@centos7 ~]# rm -f /etc/localtime 
-[root@centos7 ~]# date
-Mon Nov 12 05:36:22 UTC 2018
-[root@centos7 ~]# ln -s /usr/share/zoneinfo/Asia/Irkutsk /etc/localtime
-[root@centos7 ~]# ll /etc/localtime 
-lrwxrwxrwx. 1 root root 32 Nov 12 13:36 /etc/localtime -> /usr/share/zoneinfo/Asia/Irkutsk
-[root@centos7 ~]# date
-Mon Nov 12 13:36:56 +08 2018
-[root@centos7 ~]# clock
-Mon 12 Nov 2018 01:37:19 PM +08  -0.392559 seconds
-[root@centos7 ~]# rm -f /etc/localtime 
-[root@centos7 ~]# ln -s /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
-[root@centos7 ~]# ll /etc/localtime 
-lrwxrwxrwx. 1 root root 33 Nov 12 13:37 /etc/localtime -> /usr/share/zoneinfo/Asia/Shanghai
-[root@centos7 ~]# 
-[root@centos7 ~]# date
-Mon Nov 12 13:37:45 CST 2018
-[root@centos7 ~]# clock
-Mon 12 Nov 2018 01:37:50 PM CST  -0.475161 seconds
-[root@centos7 ~]# 
-</pre>
-
-
-显示日历：cal–y
 
 
 
