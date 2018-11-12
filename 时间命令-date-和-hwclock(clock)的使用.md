@@ -26,6 +26,16 @@ date -d @1509536033 "+%Y-%m-%d %H:%M:%S"  # 显示当前时间点到1970年1月1
 -s, --hctosys以硬件时钟为准，校正系统时钟
 -w, --systohc以系统时钟为准，校正硬件时钟
 </pre>
+
+<pre>
+# 将硬件时间覆盖系统时间
+clock -s
+hwclock -s
+# 将系统时间覆盖硬件时间
+clock -w
+hwclock -w
+</pre>
+
 时区：/etc/localtime
 显示日历：cal–y
 
