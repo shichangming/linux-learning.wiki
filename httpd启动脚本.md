@@ -2,7 +2,7 @@
 
 ---
 
-httpd24
+httpd
 
 ```
 #!/bin/bash
@@ -12,7 +12,7 @@ httpd24
 # chkconfig: - 85 15
 # description: The Apache HTTP Server is an efficient and extensible  \
 #              server implementing the current HTTP standards.
-# processname: httpd24
+# processname: httpd
 # config: /web/httpd/conf/httpd.conf
 # config: /etc/sysconfig/httpd
 # pidfile: /var/run/httpd/httpd.pid
