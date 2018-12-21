@@ -92,6 +92,21 @@ install() {
 	sed -ri "/^#ServerName/s/^#//" ${BASE_DIR}/httpd/conf/httpd.conf
 }
 
+get_httpd_init() {
+	HTTPD_INIT="$1"
+	if [ -f ${HTTPD_INIT} ];then
+		if [ ! -f /etc/init.d/${HTTPD_INIT} ];then
+			\cp ${HTTPD_INIT} /etc/init.d/${HTTPD_INIT}
+			chmod +x /etc/init.d/${HTTPD_INIT}
+			chkconfig --add ${HTTPD_INIT} ;chkconfig ${HTTPD_INIT} on
+			return 0
+		else
+			echo "/etc/init.d/${HTTPD_INIT} exsit." ;return 1
+		fi
+	else
+		echo "${HTTPD_INIT} not found,make it by yourself." ;return 1
+	fi
+}
 
 main() {
 httpd_list
@@ -116,15 +131,11 @@ case "$1" in
 				cp -av apr-util-1.6.1 ${http_version}/srclib/apr-util
 				cd $http_version
 				install $http_version --with-included-apr
+				cd ../
 				echo export PATH=${BASE_DIR}/httpd/bin:'$PATH' >  /etc/profile.d/httpd24.sh
 				. /etc/profile.d/httpd24.sh
 				grep "MANPATH ${BASE_DIR}/httpd/man" /etc/man.config || echo "MANPATH ${BASE_DIR}/httpd/man" >> /etc/man.config
-				httpd -t && httpd
-				### 自定义启动脚本 /etc/rc.d/init.d/httpd24 (参考httpd-2.2的服务脚本)
-				if [ -f ${BASE_DIR}/init.d/httpd24 ];then
-					chmod +x ${BASE_DIR}/init.d/httpd24
-					chkconfig --add httpd24 ;chkconfig --list httpd24;chkconfig httpd24 on;chkconfig --list httpd24
-				fi
+				get_httpd_init httpd && /etc/init.d/httpd start
 				;;
 
 			httpd-2.2.[1-2-3][0-1-2-3-4-5-6-7-8-9])
@@ -133,15 +144,11 @@ case "$1" in
 				env_pre 1
 				get_http_package $http_version && cd $http_version
 				install $http_version
+				cd ../
 				echo export PATH=${BASE_DIR}/httpd/bin:'$PATH' >  /etc/profile.d/httpd22.sh
 				. /etc/profile.d/httpd22.sh
 				grep "MANPATH ${BASE_DIR}/httpd/man" /etc/man.config || echo "MANPATH ${BASE_DIR}/httpd/man" >> /etc/man.config
-				httpd -t && httpd
-				### 自定义启动脚本 /etc/rc.d/init.d/httpd22 (参考httpd-2.2的服务脚本)
-				if [ -f ${BASE_DIR}/init.d/httpd22 ];then
-					chmod +x ${BASE_DIR}/init.d/httpd22
-					chkconfig --add httpd22 ;chkconfig --list httpd22;chkconfig httpd22 on;chkconfig --list httpd22
-				fi
+				get_httpd_init httpd && /etc/init.d/httpd start
 				;;
 
 			quit|q)
@@ -161,15 +168,11 @@ case "$1" in
 				env_pre 1
 				get_http_package $http_version && cd $http_version
 				install $http_version
+				cd ../
 				echo export PATH=${BASE_DIR}/httpd/bin:'$PATH' >  /etc/profile.d/httpd24.sh
 				. /etc/profile.d/httpd24.sh
 				grep "MANDATORY_MANPATH ${BASE_DIR}/httpd/man" /etc/man_db.conf || echo "MANDATORY_MANPATH ${BASE_DIR}/httpd/man" >> /etc/man_db.conf 
 				httpd -t && httpd
-				### 自定义启动脚本 /etc/rc.d/init.d/httpd24 (参考httpd-2.2的服务脚本)
-				if [ -f ${BASE_DIR}/init.d/httpd24 ];then
-					chmod +x ${BASE_DIR}/init.d/httpd24
-					chkconfig --add httpd24 ;chkconfig --list httpd24;chkconfig httpd24 on;chkconfig --list httpd24
-				fi
 				;;
 
 			quit|q)
