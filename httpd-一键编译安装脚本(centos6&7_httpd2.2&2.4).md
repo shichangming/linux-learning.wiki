@@ -156,7 +156,7 @@ case "$1" in
 				;;
 
 			*)
-				echo "do not sport this version" && exit
+				echo "do not support this version" && exit
 				;;
 		esac
 		;;
@@ -180,7 +180,7 @@ case "$1" in
 				;;
 
 			*)
-				echo "do not sport this version" && exit
+				echo "do not support this version" && exit
 				;;
 		esac
 esac
